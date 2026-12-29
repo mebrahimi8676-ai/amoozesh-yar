@@ -1,1 +1,45 @@
+name: Build AmoozeshYar APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: unzip -o amoozesh_yar_mobile_build.zip
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android project
+        working-directory: amoozesh_yar
+        run: flutter create --platforms=android .
+
+      - name: Build APK
+        working-directory: amoozesh_yar
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AmoozeshYar
+          path: amoozesh_yar/build/app/outputs/flutter-apk/app-release.apk
